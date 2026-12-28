@@ -129,6 +129,10 @@ class MainActivity : Activity() {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
             isSingleLine = true
             textSize = 15f
+            setTextColor(Color.WHITE)
+            setHintTextColor(Color.rgb(151, 161, 178))
+            setPadding(dp(16), 0, dp(16), 0)
+            background = inputBackground()
         }
         signInPanel.addView(emailInput, LinearLayout.LayoutParams(-1, dp(54)))
         passwordInput = EditText(this).apply {
@@ -136,6 +140,10 @@ class MainActivity : Activity() {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
             isSingleLine = true
             textSize = 15f
+            setTextColor(Color.WHITE)
+            setHintTextColor(Color.rgb(151, 161, 178))
+            setPadding(dp(16), 0, dp(16), 0)
+            background = inputBackground()
         }
         val passwordParams = LinearLayout.LayoutParams(-1, dp(54)).apply { topMargin = dp(10) }
         signInPanel.addView(passwordInput, passwordParams)
@@ -308,6 +316,13 @@ class MainActivity : Activity() {
             }
             REQUEST_NOTIFICATIONS -> startDotService()
         }
+    }
+
+    private fun inputBackground() = GradientDrawable().apply {
+        shape = GradientDrawable.RECTANGLE
+        cornerRadius = dp(12).toFloat()
+        setColor(Color.rgb(25, 29, 39))
+        setStroke(dp(1), Color.rgb(65, 76, 96))
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
