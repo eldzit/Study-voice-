@@ -10,7 +10,7 @@ When a student gets stuck while reading or revising, switching apps, typing a pr
 
 ## Demo flow
 
-1. Sign in using an existing ELDZIT account. The access token is encrypted locally with Android Keystore.
+1. Continue using an existing ELDZIT email/password, or create an account by entering a new email and a password of at least 10 characters. The server signs in an existing account or creates a new one. The access token is encrypted locally with Android Keystore.
 2. Open StudyVoice and enable the floating dot.
 3. Double-tap the dot to start a voice conversation.
 4. Ask a study question aloud.
@@ -24,7 +24,7 @@ Use the app during an appropriate, stationary study session. It is not designed 
 
 ### Android client
 
-- Minimal sign-in screen for an existing ELDZIT account; no separate registration, profile, or dashboard.
+- Minimal account screen: existing ELDZIT users sign in; a new email creates an account through the existing `/v1/auth/continue` endpoint. No separate registration server, profile, or dashboard.
 - Floating shortcut that remains available over other apps.
 - Double-tap to start or stop a hands-free conversation.
 - Runtime microphone, overlay, and notification permission handling.
@@ -39,7 +39,9 @@ Use the app during an appropriate, stationary study session. It is not designed 
 The Android app is configured to use the existing ELDZIT API at `https://eldzit-full-code.onrender.com`. This repository does not provision a second Render service or a separate database. The active voice path is:
 
 ```text
-POST /v1/auth/login
+POST /v1/auth/continue
+  -> signs in an existing account, or creates a new account
+     (new account password: at least 10 characters)
   -> client access token
 
 POST /v1/conversations

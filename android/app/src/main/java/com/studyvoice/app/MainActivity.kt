@@ -112,7 +112,7 @@ class MainActivity : Activity() {
         root.addView(subtitle)
 
         status = TextView(this).apply {
-            text = "Sign in with your existing ELDZIT account to continue."
+            text = "Enter your email and password. A new email creates an account; new passwords need at least 10 characters."
             textSize = 14f
             setTextColor(Color.rgb(208, 213, 222))
             gravity = Gravity.CENTER
@@ -140,7 +140,7 @@ class MainActivity : Activity() {
         val passwordParams = LinearLayout.LayoutParams(-1, dp(54)).apply { topMargin = dp(10) }
         signInPanel.addView(passwordInput, passwordParams)
         signInButton = Button(this).apply {
-            text = "Sign in"
+            text = "Continue"
             setOnClickListener { signIn() }
         }
         val signInParams = LinearLayout.LayoutParams(-1, dp(54)).apply { topMargin = dp(14) }
@@ -186,7 +186,7 @@ class MainActivity : Activity() {
             return
         }
         signInButton.isEnabled = false
-        setStatus("Signing in securely…")
+        setStatus("Connecting securely…")
         Thread {
             try {
                 val token = VoiceApi.login(BuildConfig.API_BASE_URL, email, password)
@@ -194,11 +194,11 @@ class MainActivity : Activity() {
                 runOnUiThread {
                     passwordInput.text?.clear()
                     updateAuthUi()
-                    setStatus("Signed in. Enable the floating dot to begin.")
+                    setStatus("Account ready. Enable the floating dot to begin.")
                 }
             } catch (error: Exception) {
                 runOnUiThread {
-                    setStatus(error.message ?: "Sign-in failed. Please try again.")
+                    setStatus(error.message ?: "Could not continue. Check your email and password, then try again.")
                     signInButton.isEnabled = true
                 }
             }
@@ -220,7 +220,7 @@ class MainActivity : Activity() {
         disableButton.visibility = if (signedIn) View.VISIBLE else View.GONE
         signOutButton.visibility = if (signedIn) View.VISIBLE else View.GONE
         if (!signedIn) {
-            setStatus("Sign in with your existing ELDZIT account to continue.")
+            setStatus("Enter your email and password. A new email creates an account; new passwords need at least 10 characters.")
             refreshButtons()
         } else {
             refreshButtons()

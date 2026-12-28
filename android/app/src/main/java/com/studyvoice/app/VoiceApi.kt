@@ -59,12 +59,12 @@ internal object VoiceApi {
         require(email.isNotBlank() && password.isNotBlank()) { "Enter your ELDZIT email and password." }
         val payload = JSONObject().put("email", email.trim()).put("password", password)
         val request = Request.Builder()
-            .url(baseUrl(rawBaseUrl) + "/v1/auth/login")
+            .url(baseUrl(rawBaseUrl) + "/v1/auth/continue")
             .post(payload.toString().toRequestBody(jsonType))
             .header("Accept", "application/json")
             .build()
         client.newCall(request).execute().use { response ->
-            val json = parseJsonResponse(response, "Sign-in failed. Check your email and password.")
+            val json = parseJsonResponse(response, "Could not continue. Check your email and password; new accounts need a password with at least 10 characters.")
             return json.optString("token").takeIf { it.isNotBlank() }
                 ?: throw IllegalStateException("The ELDZIT API did not return an access token.")
         }

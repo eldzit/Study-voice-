@@ -23,9 +23,9 @@ To override the URL for a compatible ELDZIT API instance:
 gradle -p android :app:assembleDebug -PVOICE_API_BASE_URL=https://your-eldzit-api.example
 ```
 
-No provider keys, database credentials, signing keys, or ELDZIT account credentials are required to compile the APK. Sign in to an existing ELDZIT account inside the app at runtime. The access token is encrypted using Android Keystore and the password is not persisted.
+No provider keys, database credentials, signing keys, or ELDZIT account credentials are required to compile the APK. Continue inside the app at runtime using an existing ELDZIT account, or create an account with a new email and a password of at least 10 characters. The access token is encrypted using Android Keystore and the password is not persisted.
 
-The app uses the authenticated `/v1/auth/login`, `/v1/conversations`, `/v1/recordings/announce`, `/v1/voice/stream`, `/v1/recordings/:id/delivered`, and `/v1/conversations/:id/end` endpoints. The Android client does not use the optional `backend/` API in this repository.
+The app uses the authenticated `/v1/auth/continue`, `/v1/conversations`, `/v1/recordings/announce`, `/v1/voice/stream`, `/v1/recordings/:id/delivered`, and `/v1/conversations/:id/end` endpoints. The Android client does not use the optional `backend/` API in this repository.
 
 ## Permissions and interaction
 
