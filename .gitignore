@@ -1,0 +1,18 @@
+# Android / Gradle
+.gradle/
+**/build/
+local.properties
+*.iml
+.idea/
+
+# Node
+node_modules/
+**/.env
+*.jks
+*.keystore
+*.pem
+npm-debug.log*
+
+# Generated artifacts
+*.apk
+*.aab
