@@ -38,11 +38,22 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.1")
 }
 
-// Release APKs must not silently ship with an unset or non-HTTPS endpoint.
+// Release builds must use a public HTTPS endpoint, not a placeholder or embedded credentials.
 tasks.matching { it.name == "preReleaseBuild" }.configureEach {
     doFirst {
-        val parsed = runCatching { java.net.URI(apiBaseUrl) }.getOrNull()
-        if (parsed == null || !parsed.scheme.equals("https", ignoreCase = true) || parsed.host.isNullOrBlank() || parsed.rawUserInfo != null || parsed.rawQuery != null || parsed.rawFragment != null || parsed.host.endsWith(".invalid")) {
+        val authority = apiBaseUrl.substringAfter("://", "")
+            .substringBefore("/")
+            .substringBefore(":")
+        val valid = apiBaseUrl.startsWith("https://", ignoreCase = true) &&
+            authority.isNotBlank() &&
+            authority.matches(Regex("[A-Za-z0-9.-]+")) &&
+            !authority.startsWith(".") &&
+            !authority.endsWith(".") &&
+            !authority.endsWith(".invalid", ignoreCase = true) &&
+            !apiBaseUrl.contains("@") &&
+            !apiBaseUrl.contains("?") &&
+            !apiBaseUrl.contains("#")
+        if (!valid) {
             throw GradleException("VOICE_API_BASE_URL must be configured as a public HTTPS URL before building a release APK")
         }
     }
