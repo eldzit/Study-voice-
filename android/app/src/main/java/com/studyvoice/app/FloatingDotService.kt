@@ -13,14 +13,15 @@ import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.IBinder
-import android.view.GestureDetector
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.widget.TextView
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import kotlin.math.hypot
 
 class FloatingDotService : Service() {
     private lateinit var windowManager: WindowManager
@@ -83,6 +84,18 @@ class FloatingDotService : Service() {
 
     private fun addDot() {
         if (dot != null || !android.provider.Settings.canDrawOverlays(this)) return
+
+        val metrics = android.util.DisplayMetrics()
+        @Suppress("DEPRECATION")
+        windowManager.defaultDisplay.getRealMetrics(metrics)
+
+        val dotSize = dp(54)
+        val preferences = getSharedPreferences(VoiceContract.PREFS, MODE_PRIVATE)
+        val maxX = (metrics.widthPixels - dotSize).coerceAtLeast(0)
+        val maxY = (metrics.heightPixels - dotSize).coerceAtLeast(0)
+        val defaultX = (maxX - dp(14)).coerceAtLeast(0)
+        val defaultY = (maxY / 2).coerceAtLeast(0)
+
         val view = TextView(this).apply {
             text = "S"
             textSize = 19f
@@ -92,25 +105,95 @@ class FloatingDotService : Service() {
             contentDescription = "StudyVoice floating dot. Double-tap to start or end a conversation."
             background = circle(Color.rgb(169, 184, 207))
         }
-        val detector = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
-            override fun onDown(event: MotionEvent): Boolean = true
-            override fun onDoubleTap(event: MotionEvent): Boolean {
-                toggleConversation()
-                return true
-            }
-        })
-        view.setOnTouchListener { _, event -> detector.onTouchEvent(event); true }
 
         val params = WindowManager.LayoutParams(
-            dp(54), dp(54),
+            dotSize, dotSize,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT,
         ).apply {
-            gravity = Gravity.END or Gravity.CENTER_VERTICAL
-            x = dp(14)
-            y = 0
+            gravity = Gravity.TOP or Gravity.LEFT
+            x = preferences.getInt(DOT_POSITION_X, defaultX).coerceIn(0, maxX)
+            y = preferences.getInt(DOT_POSITION_Y, defaultY).coerceIn(0, maxY)
         }
+
+        val touchSlop = ViewConfiguration.get(this).scaledTouchSlop
+        val doubleTapTimeout = ViewConfiguration.getDoubleTapTimeout().toLong()
+        var downRawX = 0f
+        var downRawY = 0f
+        var initialX = params.x
+        var initialY = params.y
+        var isDragging = false
+        var lastTapTime = 0L
+        var lastTapX = 0f
+        var lastTapY = 0f
+
+        view.setOnTouchListener { _, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    downRawX = event.rawX
+                    downRawY = event.rawY
+                    initialX = params.x
+                    initialY = params.y
+                    isDragging = false
+                    true
+                }
+
+                MotionEvent.ACTION_MOVE -> {
+                    val deltaX = event.rawX - downRawX
+                    val deltaY = event.rawY - downRawY
+                    if (!isDragging && hypot(deltaX.toDouble(), deltaY.toDouble()) > touchSlop) {
+                        isDragging = true
+                    }
+                    if (isDragging) {
+                        params.x = (initialX + deltaX.toInt()).coerceIn(
+                            0, (metrics.widthPixels - view.width).coerceAtLeast(0)
+                        )
+                        params.y = (initialY + deltaY.toInt()).coerceIn(
+                            0, (metrics.heightPixels - view.height).coerceAtLeast(0)
+                        )
+                        runCatching { windowManager.updateViewLayout(view, params) }
+                    }
+                    true
+                }
+
+                MotionEvent.ACTION_UP -> {
+                    if (isDragging) {
+                        preferences.edit()
+                            .putInt(DOT_POSITION_X, params.x)
+                            .putInt(DOT_POSITION_Y, params.y)
+                            .apply()
+                    } else {
+                        val now = event.eventTime
+                        val closeToPreviousTap = hypot(
+                            (event.rawX - lastTapX).toDouble(),
+                            (event.rawY - lastTapY).toDouble()
+                        ) <= (touchSlop * 2).toDouble()
+                        if (lastTapTime > 0L &&
+                            now - lastTapTime in 1..doubleTapTimeout &&
+                            closeToPreviousTap
+                        ) {
+                            lastTapTime = 0L
+                            toggleConversation()
+                        } else {
+                            lastTapTime = now
+                            lastTapX = event.rawX
+                            lastTapY = event.rawY
+                        }
+                    }
+                    isDragging = false
+                    true
+                }
+
+                MotionEvent.ACTION_CANCEL -> {
+                    isDragging = false
+                    true
+                }
+
+                else -> true
+            }
+        }
+
         try {
             windowManager.addView(view, params)
             dot = view
@@ -174,5 +257,7 @@ class FloatingDotService : Service() {
     companion object {
         private const val CHANNEL_ID = "studyvoice_dot"
         private const val NOTIFICATION_ID = 5101
+        private const val DOT_POSITION_X = "dot_position_x"
+        private const val DOT_POSITION_Y = "dot_position_y"
     }
 }
