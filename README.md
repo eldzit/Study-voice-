@@ -112,7 +112,9 @@ To use a different compatible ELDZIT API origin for a local build, pass `-PVOICE
 
 ## Current verification status
 
-GitHub Actions is the authoritative Android build environment for this repository. The CI run must pass before treating the APK as build-verified. A successful CI build does not replace installation and microphone/overlay testing on the actual Android phone, nor does it guarantee that the live ELDZIT service or provider integrations are currently available. See [`TEST_REPORT.md`](TEST_REPORT.md) and [`DEMO_CHECKLIST.md`](DEMO_CHECKLIST.md).
+The latest checked GitHub Actions run, [#52235620489](https://github.com/eldzit/Study-voice-/actions/runs/52235620489), passed both jobs on 28 December 2026. The optional backend's automated tests passed 7/7, and Gradle successfully built the Android debug APK. The `studyvoice-debug-apk` artifact was uploaded by that run.
+
+This is a **debug APK**, not a release-signed Play Store build. A successful CI build proves source compilation and the listed automated tests; it does not replace installation and microphone/overlay testing on the actual Android phone, nor does it guarantee that the live ELDZIT service or provider integrations are currently available. See [`TEST_REPORT.md`](TEST_REPORT.md) and [`DEMO_CHECKLIST.md`](DEMO_CHECKLIST.md).
 
 ## Project history and event disclosure
 
