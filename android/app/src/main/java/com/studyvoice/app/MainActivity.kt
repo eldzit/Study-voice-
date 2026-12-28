@@ -127,14 +127,14 @@ class MainActivity : Activity() {
         emailInput = EditText(this).apply {
             hint = "ELDZIT email"
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
-            singleLine = true
+            isSingleLine = true
             textSize = 15f
         }
         signInPanel.addView(emailInput, LinearLayout.LayoutParams(-1, dp(54)))
         passwordInput = EditText(this).apply {
             hint = "Password"
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
-            singleLine = true
+            isSingleLine = true
             textSize = 15f
         }
         val passwordParams = LinearLayout.LayoutParams(-1, dp(54)).apply { topMargin = dp(10) }
